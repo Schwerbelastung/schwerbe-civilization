@@ -1,0 +1,997 @@
+/* ============================================================
+   SchwerbeCivilization — Retro Civ 2 Style
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #0a0a12;
+  color: #d0c8b0;
+  font-family: 'Courier New', monospace;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ---- START SCREEN ---- */
+#startScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: linear-gradient(180deg, #0a0a20 0%, #1a1a0a 50%, #0a1a0a 100%);
+  gap: 20px;
+}
+
+.title-art {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.title-art h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 28px;
+  color: #d4a840;
+  text-shadow: 3px 3px 0 #6a4420, -1px -1px 0 #a08030;
+  letter-spacing: 2px;
+  line-height: 1.4;
+}
+
+.title-art .subtitle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: #8a7a5a;
+  margin-top: 8px;
+  letter-spacing: 4px;
+}
+
+.title-decoration {
+  font-size: 40px;
+  margin: 15px 0;
+  filter: grayscale(0.3);
+}
+
+.start-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 40px;
+  background: rgba(30, 28, 20, 0.85);
+  border: 2px solid #6a5a30;
+  border-radius: 4px;
+}
+
+.start-form label {
+  font-size: 12px;
+  color: #a09070;
+  letter-spacing: 1px;
+}
+
+.start-form input,
+.start-form select {
+  background: #1a1810;
+  border: 1px solid #5a4a28;
+  color: #d4c8a0;
+  padding: 8px 14px;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  width: 220px;
+  text-align: center;
+  outline: none;
+}
+
+.start-form input:focus,
+.start-form select:focus {
+  border-color: #a08040;
+  box-shadow: 0 0 6px rgba(160, 128, 64, 0.3);
+}
+
+.start-form select option {
+  background: #1a1810;
+}
+
+#btnStart {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  padding: 12px 40px;
+  background: linear-gradient(180deg, #6a5a20, #4a3a10);
+  color: #e0d0a0;
+  border: 2px solid #8a7a40;
+  cursor: pointer;
+  letter-spacing: 2px;
+  margin-top: 8px;
+  transition: all 0.15s;
+}
+
+#btnStart:hover {
+  background: linear-gradient(180deg, #8a7a30, #6a5a20);
+  border-color: #b09a50;
+  text-shadow: 0 0 8px rgba(200, 180, 100, 0.5);
+}
+
+.start-hint {
+  font-size: 10px;
+  color: #6a5a3a;
+  margin-top: 10px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.civ-preview {
+  background: #111008;
+  border: 1px solid #5a4a28;
+  border-radius: 4px;
+  padding: 8px 14px;
+  font-size: 10px;
+  color: #c8b878;
+  text-align: center;
+  line-height: 1.8;
+  min-height: 38px;
+  width: 320px;
+  box-sizing: border-box;
+}
+.civ-preview .civ-bonus  { color: #78c870; }
+.civ-preview .civ-malus  { color: #c87878; }
+.civ-preview .civ-trait  { color: #a8a8d0; font-size: 9px; letter-spacing: 1px; }
+
+/* In-game civ card in sidebar */
+.civ-card {
+  background: #111008;
+  border: 1px solid #5a4a28;
+  border-radius: 4px;
+  padding: 8px;
+  margin-bottom: 8px;
+  font-size: 10px;
+  line-height: 1.7;
+}
+.civ-card .civ-card-name  { color: #d4a840; font-size: 11px; font-weight: bold; }
+.civ-card .civ-card-leader { color: #a09070; }
+.civ-card .civ-card-bonus  { color: #78c870; }
+.civ-card .civ-card-malus  { color: #c87878; }
+
+/* ---- CHEATS PANEL ---- */
+#btnCheat {
+  background: #2a2010;
+  border: 1px solid #5a4a28;
+  color: #c8a040;
+  font-size: 16px;
+  padding: 2px 8px;
+  cursor: pointer;
+  border-radius: 3px;
+  line-height: 1;
+}
+#btnCheat:hover { background: #3a3010; border-color: #a08040; }
+
+#cheatPanel {
+  position: fixed;
+  top: 48px;
+  right: 12px;
+  width: 230px;
+  background: #12100a;
+  border: 2px solid #c8a040;
+  border-radius: 4px;
+  z-index: 200;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.8);
+}
+
+#cheatPanel .panel-header {
+  background: linear-gradient(180deg, #3a2a08, #22180a);
+  border-bottom: 1px solid #c8a040;
+}
+
+#cheatPanel h3 { color: #c8a040; }
+
+.cheat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+}
+
+.cheat-list button {
+  background: #1e1a0e;
+  border: 1px solid #5a4a28;
+  color: #d4c8a0;
+  padding: 6px 10px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 3px;
+  transition: background 0.1s;
+}
+.cheat-list button:hover { background: #2e2810; border-color: #a08040; color: #f0e0a0; }
+.cheat-list button.cheat-active { background: #1a3010; border-color: #40a040; color: #80e080; }
+.cheat-list button.cheat-danger { border-color: #882020; color: #e06060; }
+.cheat-list button.cheat-danger:hover { background: #2a0e0e; border-color: #cc4040; }
+
+/* ---- GAME SCREEN ---- */
+#gameScreen {
+  display: none;
+  height: 100vh;
+  width: 100vw;
+  flex-direction: column;
+}
+
+/* Top bar */
+#topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #2a2818, #1a1810);
+  border-bottom: 2px solid #4a3a20;
+  padding: 6px 16px;
+  height: 40px;
+  font-size: 12px;
+  z-index: 10;
+}
+
+#topBar .bar-section {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+#turnCounter {
+  color: #e0d0a0;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+#goldDisplay { color: #ffd700; }
+#scienceDisplay { color: #60b0ff; }
+#cultureDisplay { color: #d070ff; }
+#researchDisplay { color: #80d0ff; }
+
+/* Main area */
+#mainArea {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Canvas container */
+#canvasContainer {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+#gameCanvas {
+  display: block;
+  cursor: crosshair;
+}
+
+/* Right sidebar */
+#sidebar {
+  width: 220px;
+  background: linear-gradient(180deg, #1e1c14, #141208);
+  border-left: 2px solid #4a3a20;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 8px;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+#sidebar h3 {
+  font-size: 11px;
+  color: #a09070;
+  border-bottom: 1px solid #3a2a18;
+  padding-bottom: 4px;
+  letter-spacing: 1px;
+}
+
+.unit-card {
+  background: rgba(40, 35, 20, 0.8);
+  border: 1px solid #4a3a20;
+  padding: 8px;
+  border-radius: 2px;
+}
+
+.unit-name {
+  font-weight: bold;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.unit-stats {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.stat-good { color: #60d060; }
+.stat-bad { color: #d06060; }
+.fortified { color: #6080ff; font-weight: bold; margin-top: 4px; }
+
+.unit-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.unit-actions button {
+  background: #3a3018;
+  border: 1px solid #5a4a28;
+  color: #d0c0a0;
+  padding: 4px 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.unit-actions button:hover {
+  background: #5a4a28;
+}
+
+.hint {
+  color: #6a5a3a;
+  font-size: 10px;
+  text-align: center;
+  padding: 10px;
+}
+
+#tileInfo {
+  font-size: 10px;
+  color: #8a7a5a;
+  padding: 4px;
+  min-height: 20px;
+}
+
+/* Bottom bar */
+#bottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #1a1810, #0e0c08);
+  border-top: 2px solid #4a3a20;
+  padding: 6px 16px;
+  height: 44px;
+  z-index: 10;
+}
+
+#bottomBar button {
+  background: linear-gradient(180deg, #4a3a18, #2a2010);
+  border: 1px solid #6a5a30;
+  color: #d0c0a0;
+  padding: 6px 16px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+#bottomBar button:hover {
+  background: linear-gradient(180deg, #6a5a28, #4a3a18);
+  border-color: #8a7a40;
+}
+
+#btnEndTurn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  padding: 8px 24px;
+  background: linear-gradient(180deg, #6a3a18, #4a2a08) !important;
+  border-color: #8a5a30 !important;
+  color: #e0c080 !important;
+}
+
+#btnEndTurn:hover {
+  background: linear-gradient(180deg, #8a5a28, #6a3a18) !important;
+}
+
+.bottom-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sound-btn {
+  font-size: 16px !important;
+  padding: 4px 8px !important;
+  min-width: 32px;
+}
+
+/* ---- PANELS ---- */
+.panel {
+  position: absolute;
+  background: rgba(20, 18, 10, 0.95);
+  border: 2px solid #6a5a30;
+  z-index: 100;
+  display: none;
+  overflow-y: auto;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, #3a3018, #2a2010);
+  border-bottom: 1px solid #5a4a28;
+}
+
+.panel-header h3 {
+  font-size: 13px;
+  color: #d4c8a0;
+}
+
+.close-btn {
+  background: none;
+  border: 1px solid #5a4a28;
+  color: #a09070;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 6px;
+  line-height: 1.4;
+}
+
+.close-btn:hover {
+  color: #e0c080;
+  border-color: #8a7a40;
+}
+
+/* City Panel */
+#cityPanel {
+  right: 230px;
+  top: 50px;
+  width: 340px;
+  max-height: 80vh;
+}
+
+#cityTitle {
+  font-weight: bold;
+  font-size: 15px;
+}
+
+#cityDetails {
+  padding: 10px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.city-stat b {
+  color: #e0d0a0;
+}
+
+#buildOptions {
+  padding: 8px 10px;
+  border-top: 1px solid #3a2a18;
+}
+
+#buildOptions h4 {
+  font-size: 11px;
+  color: #a09070;
+  margin-bottom: 6px;
+}
+
+.build-section {
+  font-size: 10px;
+  color: #8a7a50;
+  padding: 4px 0 2px;
+  border-top: 1px solid #2a2018;
+  margin-top: 4px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.wonder-section {
+  color: #c09030;
+}
+
+.build-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #1e1c10;
+  border: 1px solid #3a3018;
+  color: #c0b890;
+  padding: 5px 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  margin: 2px 0;
+  line-height: 1.4;
+}
+
+.build-btn:hover {
+  background: #2e2c18;
+  border-color: #6a5a30;
+}
+
+.wonder-btn {
+  border-color: #6a5a20;
+  background: #24200c;
+}
+
+.wonder-btn:hover {
+  background: #34300c;
+  border-color: #a08030;
+}
+
+.build-cost {
+  color: #8a7a50;
+  font-size: 10px;
+  float: right;
+}
+
+.build-effect {
+  color: #7a9a6a;
+  font-size: 9px;
+}
+
+/* Tech Panel */
+#techPanel {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 700px;
+  max-height: 80vh;
+}
+
+#techList {
+  padding: 10px;
+}
+
+.tech-era {
+  margin-bottom: 10px;
+}
+
+.era-header {
+  font-size: 12px;
+  color: #c0a860;
+  padding: 4px 8px;
+  border-left: 3px solid #888;
+  margin-bottom: 4px;
+  letter-spacing: 1px;
+}
+
+.tech-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #1a1810;
+  border: 1px solid #3a3018;
+  color: #b0a880;
+  padding: 6px 10px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  margin: 2px 0;
+  line-height: 1.5;
+}
+
+.tech-btn:hover:not(:disabled) {
+  background: #2a2818;
+  border-color: #6a5a30;
+}
+
+.tech-btn.researched {
+  background: #1a2a1a;
+  border-color: #3a5a3a;
+  color: #6a8a6a;
+}
+
+.tech-btn.available {
+  border-color: #5a7a3a;
+  color: #c0d0a0;
+}
+
+.tech-btn.current {
+  border-color: #70a0d0;
+  background: #1a2030;
+  color: #a0c0e0;
+}
+
+.tech-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.tech-name {
+  font-weight: bold;
+}
+
+.tech-cost {
+  float: right;
+  color: #60a0d0;
+  font-size: 10px;
+}
+
+.tech-unlocks {
+  display: block;
+  font-size: 9px;
+  color: #7a9a6a;
+  margin-top: 2px;
+}
+
+/* Log Panel */
+#logPanel {
+  right: 230px;
+  bottom: 50px;
+  width: 350px;
+  max-height: 300px;
+}
+
+#logContent {
+  padding: 8px;
+  font-size: 10px;
+}
+
+.log-entry {
+  padding: 3px 4px;
+  border-bottom: 1px solid #1a1808;
+  color: #9a8a6a;
+}
+
+/* Notifications */
+#notifications {
+  position: fixed;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: none;
+}
+
+.notification {
+  background: rgba(40, 35, 15, 0.95);
+  border: 1px solid #8a7a40;
+  color: #e0d0a0;
+  padding: 8px 20px;
+  margin: 4px 0;
+  font-size: 12px;
+  text-align: center;
+  animation: notifSlide 0.3s ease-out;
+}
+
+@keyframes notifSlide {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Victory Overlay */
+#victoryOverlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#victoryTitle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 40px;
+  text-shadow: 3px 3px 0 #000;
+}
+
+#victoryDetails {
+  font-size: 14px;
+  text-align: center;
+  line-height: 2;
+  color: #c0b890;
+}
+
+#victoryDetails b {
+  color: #e0d0a0;
+}
+
+#btnNewGame {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  padding: 10px 30px;
+  background: linear-gradient(180deg, #4a3a18, #2a2010);
+  border: 2px solid #6a5a30;
+  color: #d0c0a0;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+#btnNewGame:hover {
+  background: linear-gradient(180deg, #6a5a28, #4a3a18);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #141208;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4a3a20;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6a5a30;
+}
+
+/* Minimap placeholder */
+#minimap {
+  width: 100%;
+  height: 120px;
+  background: #0a0a08;
+  border: 1px solid #3a2a18;
+  margin-top: auto;
+  position: relative;
+}
+
+#versionBadge {
+  text-align: center;
+  font-size: 9px;
+  color: #3a3228;
+  padding: 3px 0 2px;
+  letter-spacing: 1px;
+}
+
+/* ============================================================
+   DIPLOMACY PANEL
+   ============================================================ */
+
+#diplomacyPanel {
+  left: 10px;
+  top: 50px;
+  width: 320px;
+  max-height: 80vh;
+}
+
+#diplomacyList {
+  padding: 6px 0;
+}
+
+.diplo-row {
+  padding: 8px 12px;
+}
+
+.diplo-civ-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.diplo-civ-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.diplo-civ-name {
+  font-weight: bold;
+  font-size: 12px;
+  flex: 1;
+}
+
+.diplo-leader {
+  font-size: 10px;
+  color: #7a6a4a;
+  font-style: italic;
+}
+
+/* Relation badges */
+.rel-badge {
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+
+.rel-peace {
+  background: rgba(40, 80, 40, 0.7);
+  color: #80c080;
+  border: 1px solid #508050;
+}
+
+.rel-war {
+  background: rgba(80, 20, 20, 0.8);
+  color: #ff8080;
+  border: 1px solid #804040;
+}
+
+.rel-alliance {
+  background: rgba(40, 60, 100, 0.7);
+  color: #80a0e0;
+  border: 1px solid #506090;
+}
+
+/* Goodwill bar */
+.diplo-gw-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.gw-bar-bg {
+  flex: 1;
+  height: 5px;
+  background: #1a1810;
+  border: 1px solid #3a3020;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.gw-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.diplo-gw-label {
+  font-size: 10px;
+  color: #8a7a5a;
+  white-space: nowrap;
+}
+
+.diplo-stats {
+  font-size: 10px;
+  color: #6a5a3a;
+  margin-bottom: 6px;
+}
+
+/* Action buttons */
+.diplo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.diplo-btn {
+  background: #2a2818;
+  border: 1px solid #4a3a20;
+  color: #c0b080;
+  padding: 4px 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.1s;
+}
+
+.diplo-btn:hover:not(:disabled) {
+  background: #3a3020;
+  border-color: #6a5a30;
+}
+
+.diplo-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.diplo-btn-war {
+  border-color: #6a3020;
+  color: #e08060;
+}
+
+.diplo-btn-war:hover {
+  background: #3a1810 !important;
+  border-color: #8a4030 !important;
+}
+
+.diplo-btn-peace {
+  border-color: #306030;
+  color: #80c080;
+}
+
+.diplo-btn-peace:hover {
+  background: #1a3018 !important;
+  border-color: #408040 !important;
+}
+
+.diplo-btn-ally {
+  border-color: #304060;
+  color: #80a0e0;
+}
+
+.diplo-btn-ally:hover {
+  background: #18202a !important;
+  border-color: #405080 !important;
+}
+
+.diplo-btn-trib {
+  border-color: #604020;
+  color: #d0a050;
+}
+
+.diplo-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #3a2a18, transparent);
+  margin: 2px 12px;
+}
+
+/* ============================================================
+   INCOMING PROPOSAL MODAL
+   ============================================================ */
+
+#proposalModal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 400;
+  align-items: center;
+  justify-content: center;
+}
+
+.proposal-dialog {
+  background: linear-gradient(180deg, #1e1c12, #141008);
+  border: 2px solid #6a5a30;
+  width: 360px;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0,0,0,0.8);
+}
+
+.proposal-civ-bar {
+  height: 4px;
+  width: 100%;
+}
+
+.proposal-dialog h3 {
+  font-size: 14px;
+  color: #d4c890;
+  padding: 14px 16px 6px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+#proposalText {
+  font-size: 12px;
+  color: #c0b080;
+  padding: 6px 16px 16px;
+  line-height: 1.7;
+}
+
+.proposal-actions {
+  display: flex;
+  border-top: 1px solid #3a2a18;
+}
+
+.proposal-btn {
+  flex: 1;
+  padding: 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  border: none;
+  border-top: none;
+  transition: background 0.1s;
+  letter-spacing: 1px;
+}
+
+.proposal-accept {
+  background: linear-gradient(180deg, #2a4a2a, #1a2a1a);
+  color: #80d080;
+  border-right: 1px solid #3a2a18;
+}
+
+.proposal-accept:hover {
+  background: linear-gradient(180deg, #3a6a3a, #2a4a2a);
+}
+
+.proposal-reject {
+  background: linear-gradient(180deg, #4a2a1a, #2a1808);
+  color: #d08060;
+}
+
+.proposal-reject:hover {
+  background: linear-gradient(180deg, #6a3a2a, #4a2a1a);
+}

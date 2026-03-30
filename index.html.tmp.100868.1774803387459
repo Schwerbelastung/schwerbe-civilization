@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SchwerbeCivilization 1.3</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== START SCREEN ===== -->
+  <div id="startScreen">
+    <div class="title-art">
+      <h1>Schwerbe<br>Civilization</h1>
+      <div class="subtitle">A WORLD AWAITS YOUR COMMAND</div>
+    </div>
+
+    <div class="title-decoration">
+      &#9876; &#9877; &#127984; &#9816; &#127960;
+    </div>
+
+    <div class="start-form">
+      <label>YOUR NAME, LEADER:</label>
+      <input type="text" id="playerName" placeholder="Enter your name" maxlength="20" value="Augustus">
+
+      <label>YOUR CIVILIZATION:</label>
+      <select id="civPicker">
+        <option value="denmark">Denmark — Harald Bluetooth</option>
+        <option value="finland">Finland — Mannerheim</option>
+        <option value="iceland">Iceland — Jón Sigurðsson</option>
+        <option value="norway">Norway — Harald Hardrada</option>
+        <option value="sweden">Sweden — Gustav Vasa</option>
+        <option value="usa">United States — George Washington</option>
+        <option value="germany">Germany — Otto von Bismarck</option>
+        <option value="france">France — Napoleon Bonaparte</option>
+      </select>
+      <div id="civPreview" class="civ-preview"></div>
+
+      <label>NUMBER OF CIVILIZATIONS:</label>
+      <select id="numPlayers">
+        <option value="2">2 Players (1 AI)</option>
+        <option value="3">3 Players (2 AI)</option>
+        <option value="4" selected>4 Players (3 AI)</option>
+        <option value="5">5 Players (4 AI)</option>
+        <option value="6">6 Players (5 AI)</option>
+      </select>
+
+      <button id="btnStart">BEGIN YOUR REIGN</button>
+      <button id="btnLoadSave" style="display:none">LOAD SAVED GAME</button>
+    </div>
+
+    <div class="start-hint">
+      WASD / Arrow Keys = Scroll | Right-Click Drag = Pan<br>
+      Tab = Next Unit | Enter = End Turn | F = Fortify<br>
+      B = Found City (Settler) | I = Improve (Worker) | R = Road (Worker) | H = Harvest (Fishing Boat)<br>
+      <span style="color:#8aaa6a">v1.3 — Naval Units: Fishing Boat &bull; Galley &bull; Caravel &bull; Frigate</span>
+    </div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="gameScreen">
+
+    <!-- Top Bar -->
+    <div id="topBar">
+      <div class="bar-section">
+        <span id="turnCounter">Turn 1</span>
+        <span id="goldDisplay">Gold: 0 (+0)</span>
+        <span id="scienceDisplay">Science: 0/t</span>
+        <span id="cultureDisplay">Culture: 0 (0/t)</span>
+      </div>
+      <div class="bar-section">
+        <span id="researchDisplay">No research</span>
+      </div>
+      <button id="btnCheat" title="Cheats">&#9881;</button>
+    </div>
+
+    <!-- Cheats Panel -->
+    <div id="cheatPanel" style="display:none">
+      <div class="panel-header">
+        <h3>&#9881; Cheats</h3>
+        <button class="close-btn" id="closeCheat">&times;</button>
+      </div>
+      <div class="cheat-list">
+        <button id="cheatComplete">Complete All Production</button>
+        <button id="cheat10x">10x Yields: OFF</button>
+        <button id="cheatReveal">Reveal Entire Map</button>
+        <button id="cheatGold">+500 Gold</button>
+        <button id="cheatTechs">Research All Techs</button>
+        <button id="cheatSpawnFriendly">Spawn Tank (Friendly)</button>
+        <button id="cheatSpawnEnemy">Spawn Tank (Enemy)</button>
+        <button id="cheatPopulation">Max City Population</button>
+        <button id="cheatKillEnemies">Eliminate All Enemies</button>
+        <button id="cheatWin" class="cheat-danger">Instant Victory</button>
+      </div>
+    </div>
+
+    <!-- Main Area -->
+    <div id="mainArea">
+      <!-- Canvas -->
+      <div id="canvasContainer">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Floating panels -->
+        <div id="notifications"></div>
+
+        <!-- City Panel -->
+        <div id="cityPanel" class="panel">
+          <div class="panel-header">
+            <h3 id="cityTitle">City</h3>
+            <button class="close-btn" id="closeCityPanel">&times;</button>
+          </div>
+          <div id="cityDetails"></div>
+          <div id="buildOptions"></div>
+        </div>
+
+        <!-- Tech Tree Panel -->
+        <div id="techPanel" class="panel">
+          <div class="panel-header">
+            <h3>Technology Tree</h3>
+            <button class="close-btn" id="closeTech">&times;</button>
+          </div>
+          <div id="techList"></div>
+        </div>
+
+        <!-- Log Panel -->
+        <div id="logPanel" class="panel">
+          <div class="panel-header">
+            <h3>Event Log</h3>
+            <button class="close-btn" id="closeLog">&times;</button>
+          </div>
+          <div id="logContent"></div>
+        </div>
+
+        <!-- Diplomacy Panel -->
+        <div id="diplomacyPanel" class="panel">
+          <div class="panel-header">
+            <h3>&#9876; Diplomacy</h3>
+            <button class="close-btn" id="closeDiplomacy">&times;</button>
+          </div>
+          <div id="diplomacyList"></div>
+        </div>
+
+        <!-- Incoming Proposal Modal -->
+        <div id="proposalModal">
+          <div class="proposal-dialog">
+            <div id="proposalCivColor" class="proposal-civ-bar"></div>
+            <h3 id="proposalTitle">Proposal</h3>
+            <div id="proposalText"></div>
+            <div class="proposal-actions">
+              <button id="proposalAccept" class="proposal-btn proposal-accept">Accept</button>
+              <button id="proposalReject" class="proposal-btn proposal-reject">Reject</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Sidebar -->
+      <div id="sidebar">
+        <div id="civCard"></div>
+        <h3>SELECTED</h3>
+        <div id="unitInfo">
+          <div class="hint">Select a unit or city<br>Tab = next unit</div>
+        </div>
+        <h3>TILE</h3>
+        <div id="tileInfo">-</div>
+        <div id="minimap"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div id="bottomBar">
+      <div class="bottom-buttons">
+        <button id="btnTechTree">Tech Tree</button>
+        <button id="btnDiplomacy">&#9876; Diplomacy</button>
+        <button id="btnLog">Log</button>
+        <button id="btnSave">Save</button>
+        <button id="btnToggleMusic" class="sound-btn" title="Toggle Music">&#9835;</button>
+        <button id="btnToggleSfx" class="sound-btn" title="Toggle SFX">&#128266;</button>
+      </div>
+      <button id="btnEndTurn">END TURN</button>
+    </div>
+  </div>
+
+  <!-- ===== VICTORY OVERLAY ===== -->
+  <div id="victoryOverlay">
+    <div id="victoryTitle">VICTORY!</div>
+    <div id="victoryDetails"></div>
+    <button id="btnNewGame" onclick="window.gameUI.newGame()">NEW GAME</button>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

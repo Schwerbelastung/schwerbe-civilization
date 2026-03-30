@@ -1,0 +1,193 @@
+# SchwerbeCivilization v1.3 — Session Updates
+
+This file tracks every change made during the v1.3 session so future sessions can resume seamlessly.
+
+**Base:** Copied from `Civ-Lite-1.2/` — all v1.2 features intact (diplomacy, civ selection, save/load, landmass fix).
+
+---
+
+## Session: Naval Units
+
+### Goal
+Add naval units: a civilian Fishing Boat that harvests water resources, and three military ships (Galley, Caravel, Frigate). No transport ships yet.
+
+### New Tech
+- **`sailing`** — Ancient era, cost 30, no prereqs, unlocks Fishing Boat + Galley
+
+### New Units (all have `isNaval: true`)
+| Unit | Type | Cost | Atk | Def | Moves | Tech |
+|------|------|------|-----|-----|-------|------|
+| Fishing Boat | civilian | 40 | 0 | 1 | 3 | sailing |
+| Galley | military | 50 | 7 | 4 | 3 | sailing |
+| Caravel | military | 80 | 12 | 7 | 4 | navigation |
+| Frigate | military | 110 | 18 | 12 | 4 | gunpowder |
+
+### Movement Rules
+- Naval units: can only move on `ocean` and `coast` tiles (moveCost 1 for both); blocked from land
+- Land units: already blocked from ocean/coast by `passable: false` — no change needed
+- Naval civ bonus (`unitMoves`) applies to ships too
+
+### Fishing Boat — Harvest Action
+- When a Fishing Boat sits on an `ocean` or `coast` tile that has a resource, pressing **H** (or the Harvest button) adds the tile to the nearest friendly city's territory and marks `tile.improvement = 'fished'`
+- This makes the resource count in that city's `getCityYields()` like any territory tile
+- Costs all remaining moves; cannot re-harvest an already-improved tile
+
+### Coastal City Rule
+- Naval units can only be built in cities that have at least one adjacent ocean/coast tile
+- New helper `isCoastalCity(city)` checks this
+
+### AI Naval Behavior
+- AI passable checks updated to allow ocean/coast for naval units (currently they'd skip all water neighbors)
+- AI naval military units behave like land military — move toward enemies, attack on contact
+- AI will not build fishing boats (civilian naval logic not added to AI build queue)
+
+### Files Changed
+| File | Change |
+|------|--------|
+| `js/constants.js` | `sailing` tech added; 4 naval units added with `isNaval: true` |
+| `js/gameState.js` | `moveUnit()` naval movement rules; `spawnUnit()` finds water spawn for naval; `isCoastalCity()` export; `getBuildableUnits()` filters naval for non-coastal; `fishingBoatHarvest()` export |
+| `js/ai.js` | Passable checks updated to respect `isNaval` flag |
+| `js/ui.js` | `fishingBoatHarvest` + `isCoastalCity` imported; Harvest button in sidebar; 'H' keybind; `window.gameUI.harvest()` |
+
+---
+
+## Session: Landmass Connectivity Fix
+
+### Goal
+Prevent players from spawning on separate islands when there are no naval units.
+
+### Design
+- `floodFillLand(tiles, startCol, startRow)` — BFS from a tile, returns all reachable passable land tiles
+- `largestLandmass(tiles)` — scans entire map, runs flood fill from each unvisited land tile, returns the biggest connected component
+- `findStartPositions()` now filters candidates to the largest landmass before doing spread-apart selection
+- Fallback: if not enough grassland/plains on the mainland, relaxes to any mainland passable tile
+
+### Files changed
+| File | Change |
+|------|--------|
+| `js/mapGen.js` | Added `floodFillLand()` and `largestLandmass()`; `findStartPositions()` now restricts candidate pool to largest landmass |
+
+---
+
+## Session: Save / Load System
+
+### Goal
+Add save and load functionality using `localStorage` (single save slot, no backend needed).
+
+### Design
+- Single save slot stored under `localStorage` key `'schwerbe_save'`
+- `selectedUnit` and `selectedCity` are nulled before saving (they are live references that don't survive serialization safely)
+- Load can be triggered from the **start screen** ("Load Save" button, only shown if a save exists) or from the **in-game bottom bar** ("Save" button)
+- Loading from the start screen skips `createGame()` and jumps straight to the game screen with restored state
+
+### Files changed
+| File | Change |
+|------|--------|
+| `js/gameState.js` | Added `saveGame()`, `loadGame()`, `hasSave()` exports |
+| `js/main.js` | Imported save functions; added `loadAndStartGame()`; Load Save button wired in `setupStartScreen()`; Save button wired in `startGame()` |
+| `index.html` | "Load Save" button added to start screen; "Save" button added to bottom bar |
+
+---
+
+## Session: Civilization Selection + Unique Civ Bonuses
+
+### Goal
+Allow the player to choose their civilization from the start screen. Each civ has unique strengths, weaknesses, an assigned historical leader, and all bonuses are applied throughout gameplay.
+
+### Civs Added (replaces old CIV_NAMES)
+8 civilizations: Denmark, Finland, Iceland, Norway, Sweden, USA, Germany, France.
+Each has: `key`, `name`, `color`, `darkColor`, `leader`, `bonusLabel`, `bonusDesc`, `malusDesc`, and a `bonus` object.
+
+Bonus object fields:
+- `food/prod/gold/science/culture` — flat per-city per-turn modifiers
+- `unitAttack/unitDefense` — flat modifier to all military unit combat stats
+- `unitMoves` — extra moves added to all units on spawn
+- `wonderCostMult` — multiplier on wonder production cost (0.8 = 20% cheaper)
+- `unitCostMult` — multiplier on unit production cost
+- `coastGold` — extra gold per worked coast tile
+- `forestProd` — extra production per worked forest tile
+- `forestDefBonus` — flat defense added to units defending in forest or tundra
+- `wonderCultureBonus` — extra culture per wonder already built
+
+### Civ Roster
+
+| Civ | Leader | Bonus | Malus |
+|-----|--------|-------|-------|
+| Denmark | Harald Bluetooth | +3 Gold, +2 Food/city | -1 Prod/city |
+| Finland | Mannerheim | +2 Prod/forest tile, +3 Def in forest/tundra | -1 Food/city |
+| Iceland | Jón Sigurðsson | +4 Science/city, Wonders 20% cheaper | -2 Prod/city |
+| Norway | Harald Hardrada | +1 Move all units, +2 Gold/coast tile | -1 Science/city |
+| Sweden | Gustav Vasa | +3 Culture/city, +2 Wonder culture bonus | -1 Prod/city |
+| USA | George Washington | +3 Prod/city, Units 20% cheaper | -2 Culture/city |
+| Germany | Otto von Bismarck | +2 Unit Attack, +2 Prod/city | -1 Gold/city |
+| France | Napoleon Bonaparte | +4 Culture/city, +2 Wonder culture bonus | -2 Unit Attack |
+
+---
+
+## Changes Made (in order)
+
+### 1. `js/constants.js` — CIV_NAMES replaced
+- Old array of simple `{ name, color, darkColor }` objects replaced with full 8-civ roster above.
+- Each entry now includes `key`, `leader`, `bonusLabel`, `bonusDesc`, `malusDesc`, `bonus`.
+
+### 2. `js/gameState.js` — createGame() updated
+- Signature: `createGame(numPlayers, playerName, seed, playerCivKey)`
+- Human player gets their chosen civ (by `key`); AIs get the remaining 7 civs in order.
+- Player object now has `civKey` field.
+- `civName` is always `civInfo.name` (not "PlayerName's Empire").
+- Player `name` is their own name for human (i=0) or the civ's `leader` for AIs.
+
+### 3. `js/gameState.js` — getCityYields() updated
+- Calls `getCivBonusForPlayer(city.playerId)` to get civ bonus object.
+- Applies `food/prod/gold/science/culture` flat bonuses to base city yields.
+- Applies `forestProd` per worked forest tile.
+- Applies `coastGold` per worked coast tile.
+- Applies `wonderCultureBonus` on top of each wonder's culture output.
+
+### 4. `js/gameState.js` — spawnUnit() updated
+- Applies `getCivBonusForPlayer(playerId).unitMoves` to all spawned units.
+- `unit.movesLeft = unit.maxMoves = unitDef.moves + moveBonus`
+
+### 5. `js/gameState.js` — endTurn() fixed
+- Human player unit reset now uses `unit.movesLeft = unit.maxMoves` (was `UNITS[unit.type].moves`).
+
+### 6. `js/gameState.js` — getCivBonusForPlayer() added (NEW EXPORT)
+- Returns the `.bonus` object from `CIV_NAMES` for the given player's `civKey`.
+- Falls back to zeroed bonus object if player/civ not found.
+
+### 7. `js/gameState.js` — processPlayerTurn() AI reset fixed
+- Line 733: `unit.movesLeft = UNITS[unit.type].moves` → `unit.movesLeft = unit.maxMoves`
+
+### 8. `js/gameState.js` — combat() updated
+- Attacker's `atkPower` now factors in `getCivBonusForPlayer(attacker.playerId).unitAttack`
+- Defender's `defPower` now factors in `getCivBonusForPlayer(defender.playerId).unitDefense`
+- Forest/tundra terrain defense bonus now also adds `getCivBonusForPlayer(defender.playerId).forestDefBonus` (Finland perk)
+
+### 9. `js/gameState.js` — processProduction() updated
+- Unit builds: `cost = Math.round(item.cost * cb.unitCostMult)` where `cb = getCivBonusForPlayer(city.playerId)`
+- Wonder builds: `cost = Math.round(item.cost * cb.wonderCostMult)`
+- Buildings unchanged (no multiplier defined for buildings).
+
+### 10. `index.html` — Civ picker added to start screen
+- New `<select id="civPicker">` below the player name input.
+- Each `<option>` shows: `[CivName] — Leader: LeaderName | BonusLabel: bonusDesc / malusDesc`
+- Styled to match existing start-screen aesthetic.
+
+### 11. `js/main.js` — startGame() updated
+- Reads `civPicker` value from start screen.
+- Calls `createGame(numPlayers, playerName, undefined, playerCivKey)`.
+
+### 12. `js/ui.js` — Civ traits banner added
+- After game starts, sidebar shows the human player's civ name, leader, bonus, and malus in a styled "civ card" at the top of the sidebar.
+
+---
+
+## Known Remaining Gaps (current)
+- No naval units (and no plans for them — landmass fix is the workaround)
+- No resource trade deals
+- No joint war with allies
+- Workers passive (no tile improvement)
+- No city happiness system
+- No unit experience/promotions
+- Minimap not clickable
+- Single save slot only (no multiple saves, no autosave)
